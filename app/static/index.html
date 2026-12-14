@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SensorSelect</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>SensorSelect</h1>
+    <span id="api-status" class="status">Bağlantı kontrol ediliyor…</span>
+  </header>
+
+  <nav>
+    <button type="button" data-screen="overview" class="active">Genel bakış</button>
+    <button type="button" data-screen="lab">Yöntem laboratuvarı</button>
+    <button type="button" data-screen="importance">Sensör önem haritası</button>
+    <button type="button" data-screen="monitor">Canlı izleme</button>
+    <button type="button" data-screen="models">Model yönetimi</button>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <h2>Veri seti genel bakış</h2>
+      <p>Bu ekran Aşama 1'de gelecek.</p>
+    </section>
+    <section id="lab" hidden>
+      <h2>Yöntem laboratuvarı</h2>
+      <p>Bu ekran Aşama 3'te gelecek.</p>
+    </section>
+    <section id="importance" hidden>
+      <h2>Sensör önem haritası</h2>
+      <p>Bu ekran Aşama 3'te gelecek.</p>
+    </section>
+    <section id="monitor" hidden>
+      <h2>Canlı izleme</h2>
+      <p>Bu ekran Aşama 4'te gelecek.</p>
+    </section>
+    <section id="models" hidden>
+      <h2>Model yönetimi</h2>
+      <p>Bu ekran Aşama 4'te gelecek.</p>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
