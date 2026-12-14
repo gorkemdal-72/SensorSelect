@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS selected_sensors (
     PRIMARY KEY (experiment_id, fold, sensor_id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_selected_sensors_sensor ON selected_sensors (sensor_id);
+
 CREATE TABLE IF NOT EXISTS trained_models (
     id          INTEGER PRIMARY KEY,
     dataset_id  INTEGER NOT NULL REFERENCES datasets(id) ON DELETE CASCADE,
@@ -64,6 +66,9 @@ CREATE TABLE IF NOT EXISTS engine_readings (
     value      REAL NOT NULL,
     PRIMARY KEY (unit, cycle, sensor_id)
 );
+
+-- Sensör silinirken CASCADE bu sütunla arar. İndeks yoksa her sensör için tüm tablo taranır.
+CREATE INDEX IF NOT EXISTS idx_engine_readings_sensor ON engine_readings (sensor_id);
 
 CREATE TABLE IF NOT EXISTS predictions (
     id          INTEGER PRIMARY KEY,

@@ -22,8 +22,35 @@
 
   <main>
     <section id="overview">
-      <h2>Veri seti genel bakış</h2>
-      <p>Bu ekran Aşama 1'de gelecek.</p>
+      <div class="section-head">
+        <h2>Veri seti genel bakış</h2>
+        <label>Veri seti <select id="dataset-select"></select></label>
+      </div>
+      <p id="overview-message" class="message" hidden></p>
+      <div id="overview-content" hidden>
+        <div id="overview-cards" class="cards"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Sınıf dağılımı</h3>
+            <div class="chart-box"><canvas id="class-chart"></canvas></div>
+          </div>
+          <div class="panel">
+            <h3>Eksik değer oranı</h3>
+            <p id="missing-hint" class="hint">Eksik değeri olan sensörler, çoktan aza. Kırmızılar %50'den fazla boş, ön işlemede atılacak.</p>
+            <div class="chart-box"><canvas id="missing-chart"></canvas></div>
+            <p id="missing-empty" class="hint" hidden>Bu veri setinde eksik değer yok.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Korelasyon ısı haritası</h3>
+          <p class="hint">
+            Arızayla en ilişkili sensörler, en güçlüsü en üstte. Kırmızı: iki sensör birlikte artıyor.
+            Mavi: biri artarken öteki azalıyor. Koyu renk, sensörlerin birbirinin kopyası olabileceğini gösterir.
+          </p>
+          <div id="heatmap" class="heatmap" role="img" aria-label="Sensörler arası korelasyon ısı haritası"></div>
+          <div class="legend"><span>−1</span><div class="legend-bar"></div><span>+1</span></div>
+        </div>
+      </div>
     </section>
     <section id="lab" hidden>
       <h2>Yöntem laboratuvarı</h2>
@@ -43,6 +70,7 @@
     </section>
   </main>
 
+  <script src="/vendor/chart.umd.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
