@@ -53,12 +53,72 @@
       </div>
     </section>
     <section id="lab" hidden>
-      <h2>Yöntem laboratuvarı</h2>
-      <p>Bu ekran Aşama 3'te gelecek.</p>
+      <div class="section-head">
+        <h2>Yöntem laboratuvarı</h2>
+        <div class="controls">
+          <label>Veri seti <select id="lab-dataset"></select></label>
+          <label>Sınıflandırıcı <select id="lab-classifier"></select></label>
+        </div>
+      </div>
+      <p id="lab-message" class="message" hidden></p>
+      <div class="panel">
+        <h3>Sensör sayısına göre başarı (PR-AUC)</h3>
+        <p class="hint">Kesikli siyah çizgi: tüm sensörler (baseline). Noktalı kırmızı çizgi: rastgele tahmin.</p>
+        <div class="chart-box tall"><canvas id="k-curve"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Yöntem özeti</h3>
+        <p class="hint">
+          Yeterli k: PR-AUC'u baseline'ın bir standart sapma altına kadar ulaşan en küçük sensör sayısı.
+          Süre: bir katlamada seçim + eğitim.
+        </p>
+        <div class="table-wrap"><table id="summary-table"></table></div>
+      </div>
+      <div class="panel">
+        <h3>Tek deney</h3>
+        <div class="controls">
+          <label>Yöntem <select id="run-method"></select></label>
+          <label>k <select id="run-k"></select></label>
+          <button type="button" id="run-button" class="primary">Çalıştır</button>
+          <span id="run-status" class="hint"></span>
+        </div>
+        <div id="run-result" hidden>
+          <div id="run-cards" class="cards"></div>
+          <p class="hint" id="run-sensors-title"></p>
+          <div id="run-sensors" class="chips"></div>
+        </div>
+      </div>
     </section>
     <section id="importance" hidden>
-      <h2>Sensör önem haritası</h2>
-      <p>Bu ekran Aşama 3'te gelecek.</p>
+      <div class="section-head">
+        <h2>Sensör önem haritası</h2>
+        <div class="controls">
+          <label>Veri seti <select id="imp-dataset"></select></label>
+          <label>Sensör sayısı (k) <select id="imp-k"></select></label>
+        </div>
+      </div>
+      <p id="imp-message" class="message" hidden></p>
+      <div id="imp-content" hidden>
+        <div class="panel">
+          <h3>Ortak çekirdek sensörler</h3>
+          <p class="hint" id="core-hint"></p>
+          <div id="core-sensors" class="chips"></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Hangi sensörü hangi yöntem seçti?</h3>
+            <p class="hint">Koyu renk: yöntem bu sensörü katlamaların çoğunda seçti. Sağdaki sayı: kaç yöntemin oy verdiği.</p>
+            <div id="imp-matrix" class="heatmap matrix" role="img" aria-label="Sensör ve yöntem seçim sıklığı tablosu"></div>
+          </div>
+          <div class="panel">
+            <h3>Kararlılık (Jaccard)</h3>
+            <p class="hint">
+              Katlamalar arasında seçilen sensör kümelerinin ne kadar aynı kaldığı. 1: her katlamada birebir aynı sensörler.
+            </p>
+            <div class="chart-box tall"><canvas id="stability-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
     </section>
     <section id="monitor" hidden>
       <h2>Canlı izleme</h2>

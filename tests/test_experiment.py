@@ -7,7 +7,7 @@ import pytest
 from sensorselect import db
 from sensorselect.config import SEED
 from sensorselect.evaluation import evaluate_fold, load_dataset, make_splits, run_experiment
-from sensorselect.experiment import save_experiment
+from sensorselect.experiment import create_experiment, save_results
 from sensorselect.registry import build_pipeline
 from tests.test_data import requires_raw
 
@@ -15,16 +15,20 @@ pytestmark = requires_raw
 
 
 @pytest.mark.usefixtures("ingested_db")
-def test_save_experiment_replaces_same_config():
+def test_save_results_replaces_same_config():
     folds = run_experiment("secom", "all", None, "logreg", quick=True)
     with closing(db.connect()) as conn:
-        with conn:
-            save_experiment(conn, "secom", "all", None, "logreg", folds)
-            save_experiment(conn, "secom", "all", None, "logreg", folds)
-        count = lambda table: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-        assert count("experiments") == 1
-        assert count("experiment_results") == len(folds)
-        assert count("selected_sensors") == sum(len(f["sensors"]) for f in folds)
+        for _ in range(2):
+            with conn:
+                experiment_id = create_experiment(conn, "secom", "all", None, "logreg")
+                save_results(conn, experiment_id, folds)
+        count = lambda sql: conn.execute(sql, (experiment_id,)).fetchone()[0]
+        same_config = "SELECT COUNT(*) FROM experiments WHERE method = 'all' AND classifier = 'logreg' AND id <= ?"
+        assert count(same_config) == 1
+        assert count("SELECT COUNT(*) FROM experiment_results WHERE experiment_id = ?") == len(folds)
+        assert count("SELECT COUNT(*) FROM selected_sensors WHERE experiment_id = ?") == sum(
+            len(f["sensors"]) for f in folds
+        )
 
 
 def test_shuffled_labels_score_like_random():

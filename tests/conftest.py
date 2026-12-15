@@ -1,6 +1,6 @@
 import pytest
 
-from sensorselect import db
+from sensorselect import db, evaluation, experiment
 from sensorselect.ingest import ingest
 
 
@@ -10,3 +10,10 @@ def ingested_db(tmp_path_factory):
         mp.setattr(db, "DB_PATH", tmp_path_factory.mktemp("db") / "test.db")
         ingest()
         yield
+
+
+@pytest.fixture
+def quick_runs(monkeypatch):
+    # API'den başlatılan deneyler testlerde hızlı modda (3 katlama) çalışsın.
+    real = evaluation.run_experiment
+    monkeypatch.setattr(experiment, "run_experiment", lambda *args, **kwargs: real(*args[:4], quick=True))
