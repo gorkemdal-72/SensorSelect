@@ -40,12 +40,21 @@ def load_cmapss() -> pd.DataFrame:
     return df
 
 
-def load_cmapss_xy() -> tuple[pd.DataFrame, pd.Series]:
+Dataset = tuple[pd.DataFrame, pd.Series, pd.Series | None]
+
+
+def load_secom_dataset() -> Dataset:
+    X, y = load_secom()
+    return X, y, None
+
+
+def load_cmapss_dataset() -> Dataset:
     df = load_cmapss()
-    return df[CMAPSS_FEATURES], df["failure"]
+    return df[CMAPSS_FEATURES], df["failure"], df["unit"]
 
 
+# Her yükleyici (X, y, groups) döndürür. groups None değilse bölme o gruplara göre yapılır.
 LOADERS = {
-    "secom": load_secom,
-    "cmapss_fd001": load_cmapss_xy,
+    "secom": load_secom_dataset,
+    "cmapss_fd001": load_cmapss_dataset,
 }

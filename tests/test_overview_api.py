@@ -9,16 +9,8 @@ from sensorselect.data import CMAPSS_FEATURES
 from sensorselect.ingest import ingest
 from tests.test_data import requires_raw
 
-pytestmark = requires_raw
+pytestmark = [requires_raw, pytest.mark.usefixtures("ingested_db")]
 client = TestClient(app)
-
-
-@pytest.fixture(scope="module", autouse=True)
-def ingested_db(tmp_path_factory):
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(db, "DB_PATH", tmp_path_factory.mktemp("db") / "test.db")
-        ingest()
-        yield
 
 
 def test_list_datasets():

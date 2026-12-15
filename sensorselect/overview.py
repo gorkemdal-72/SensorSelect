@@ -3,9 +3,9 @@ from functools import lru_cache
 
 from sensorselect.data import LOADERS
 from sensorselect.db import connect
+from sensorselect.preprocessing import MISSING_THRESHOLD
 
 HEATMAP_SIZE = 20
-MISSING_THRESHOLD = 0.5
 
 
 def list_datasets() -> list[dict]:
@@ -44,7 +44,7 @@ def dataset_overview(name: str) -> dict:
 
 @lru_cache
 def correlation(name: str) -> dict:
-    X, y = LOADERS[name]()
+    X, y, _ = LOADERS[name]()
     usable = X.loc[:, (X.nunique() > 1) & (X.isna().mean() <= MISSING_THRESHOLD)]
     target_corr = usable.corrwith(y)
     top = target_corr.abs().nlargest(HEATMAP_SIZE).index

@@ -26,6 +26,15 @@ def test_load_cmapss_failure_window():
     assert (per_unit["failure"].sum() == data.FAILURE_WINDOW + 1).all()
 
 
+@requires_raw
+def test_loaders_return_groups_only_for_cmapss():
+    _, _, secom_groups = data.LOADERS["secom"]()
+    X, y, groups = data.LOADERS["cmapss_fd001"]()
+    assert secom_groups is None
+    assert len(X) == len(y) == len(groups)
+    assert groups.nunique() == 100
+
+
 def test_missing_raw_file_gives_turkish_message(monkeypatch, tmp_path):
     monkeypatch.setattr(data, "SECOM_DATA_PATH", tmp_path / "yok.data")
     with pytest.raises(FileNotFoundError, match="bulunamadı"):
