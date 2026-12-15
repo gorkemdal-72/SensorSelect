@@ -100,7 +100,7 @@ Katmanlar birbirinden ayrı tutulur: veri madenciliği çekirdeği tek bir fonks
 | **3. Yöntemler + Laboratuvar** | Tüm seçiciler, tam deney komutu, Ekran 2 ve 3 | Tüm yöntemler × k sonuçları ekranda ✔ tamamlandı |
 | **4. Model + Canlı izleme** | Model eğitme/kaydetme, motor oynatma, Ekran 4 ve 5 | Demo motoru oynatılıyor, uyarı çıkıyor ✔ tamamlandı |
 | **5. Cilalama** | Hata durumları, yükleme ekranları, README, test | Temiz kurulumdan tek komutla çalışıyor ✔ tamamlandı |
-| **6. Sunum** | Slaytlar, demo senaryosu, prova | Demo 5 dakikada sorunsuz akıyor |
+| **6. Sunum** | Slaytlar, demo senaryosu, prova | Demo 5 dakikada sorunsuz akıyor ✔ tamamlandı |
 
 ## 8. Sunum akışı
 
