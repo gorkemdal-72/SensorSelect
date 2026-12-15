@@ -1,7 +1,11 @@
+from contextlib import closing
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from sensorselect import experiment, monitor
+from sensorselect.db import connect
 from tests.test_data import requires_raw
 
 pytestmark = [requires_raw, pytest.mark.usefixtures("ingested_db", "quick_runs")]
@@ -42,3 +46,22 @@ def test_invalid_k_is_rejected_in_turkish():
     response = run({"dataset": "secom", "method": "sfs", "k": 100, "classifier": "logreg"})
     assert response.status_code == 400
     assert "geçersiz k" in response.json()["detail"]
+
+
+def test_abandoned_run_is_marked_failed():
+    with closing(connect()) as conn:
+        with conn:
+            experiment_id = experiment.create_experiment(conn, "secom", "anova", 3, "logreg")
+            conn.execute("UPDATE experiments SET created_at = '2000-01-01' WHERE id = ?", (experiment_id,))
+    assert experiment.fail_abandoned() >= 1
+    failed = client.get("/api/datasets/secom/results?classifier=logreg").json()["failed"]
+    assert any(r["method"] == "anova" and r["k"] == 3 and "yarıda" in r["error"] for r in failed)
+
+
+def test_missing_file_is_reported_in_turkish(monkeypatch):
+    def missing():
+        raise FileNotFoundError("Ham veri dosyası bulunamadı: data/raw/x")
+
+    monkeypatch.setattr(monitor, "monitor_options", missing)
+    response = client.get("/api/monitor")
+    assert response.status_code == 503 and "Ham veri" in response.json()["detail"]

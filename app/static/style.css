@@ -286,3 +286,17 @@ button.primary:disabled {
   font-size: 0.875rem;
   color: inherit;
 }
+
+main button:not(.primary) {
+  padding: 6px 12px;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+main button:not(.primary):hover {
+  background: #e4e7eb;
+}

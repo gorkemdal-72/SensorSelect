@@ -97,9 +97,9 @@ Katmanlar birbirinden ayrı tutulur: veri madenciliği çekirdeği tek bir fonks
 | **0. Kurulum** | Repo, venv, FastAPI iskeleti, SQLite şeması, boş frontend | Sunucu açılıyor, boş sayfa geliyor ✔ tamamlandı |
 | **1. Veri** | SECOM ve C-MAPSS indirme, veritabanına yükleme, Genel bakış ekranı | Ekran 1 gerçek veriyi gösteriyor ✔ tamamlandı |
 | **2. Değerlendirme motoru** | Pipeline, CV, metrikler, baseline | Baseline sonucu veritabanında ✔ tamamlandı |
-| **3. Yöntemler + Laboratuvar** | Tüm seçiciler, tam deney komutu, Ekran 2 ve 3 | Tüm yöntemler × k sonuçları ekranda |
+| **3. Yöntemler + Laboratuvar** | Tüm seçiciler, tam deney komutu, Ekran 2 ve 3 | Tüm yöntemler × k sonuçları ekranda ✔ tamamlandı |
 | **4. Model + Canlı izleme** | Model eğitme/kaydetme, motor oynatma, Ekran 4 ve 5 | Demo motoru oynatılıyor, uyarı çıkıyor ✔ tamamlandı |
-| **5. Cilalama** | Hata durumları, yükleme ekranları, README, test | Temiz kurulumdan tek komutla çalışıyor |
+| **5. Cilalama** | Hata durumları, yükleme ekranları, README, test | Temiz kurulumdan tek komutla çalışıyor ✔ tamamlandı |
 | **6. Sunum** | Slaytlar, demo senaryosu, prova | Demo 5 dakikada sorunsuz akıyor |
 
 ## 8. Sunum akışı

@@ -12,6 +12,7 @@ from sensorselect.registry import CLASSIFIERS, METHODS
 
 K_GRID = (3, 5, 10, 20, 30, 50, 100)
 QUICK_K_GRID = (5, 20)
+ABANDONED_AFTER_HOURS = 1
 
 
 @lru_cache
@@ -54,7 +55,7 @@ def validate(dataset: str, method: str, k: int | None, classifier: str) -> None:
 def create_experiment(conn: sqlite3.Connection, dataset: str, method: str, k: int | None, classifier: str) -> int:
     row = conn.execute("SELECT id FROM datasets WHERE name = ?", (dataset,)).fetchone()
     if row is None:
-        raise ValueError(f"Veri seti veritabanında yok: {dataset}. Önce python -m sensorselect.ingest çalıştır.")
+        raise ValueError(f"Veri seti veritabanında yok: {dataset}. Önce python -m sensorselect.setup çalıştır.")
     return conn.execute(
         "INSERT INTO experiments (dataset_id, method, k, classifier, status) VALUES (?, ?, ?, ?, 'running')",
         (row["id"], method, k, classifier),
@@ -101,6 +102,17 @@ def start_experiment(dataset: str, method: str, k: int | None, classifier: str) 
     with closing(connect()) as conn:
         with conn:
             return create_experiment(conn, dataset, method, k, classifier)
+
+
+def fail_abandoned(hours: int = ABANDONED_AFTER_HOURS) -> int:
+    # Sunucu bir deneyin ortasında kapanırsa kayıt sonsuza kadar "running" kalır ve laboratuvar onu bekler.
+    with closing(connect()) as conn:
+        with conn:
+            return conn.execute(
+                "UPDATE experiments SET status = 'failed', error = ?, finished_at = CURRENT_TIMESTAMP "
+                "WHERE status = 'running' AND created_at < datetime('now', ?)",
+                ("Deney yarıda kaldı, sunucu kapanmış olabilir. Yeniden çalıştır.", f"-{hours} hours"),
+            ).rowcount
 
 
 def complete_experiment(experiment_id: int, dataset: str, method: str, k: int | None, classifier: str) -> list[dict] | None:

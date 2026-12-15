@@ -1,14 +1,37 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from sensorselect import experiment, importance, models, monitor, overview, results
+from sensorselect.db import init_db
 
 STATIC_DIR = Path(__file__).with_name("static")
 
-app = FastAPI(title="SensorSelect")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Boş kurulumda tablolar yoksa ekranlar "tablo yok" hatası yerine "önce ingest çalıştır" der.
+    init_db()
+    experiment.fail_abandoned()
+    yield
+
+
+app = FastAPI(title="SensorSelect", lifespan=lifespan)
+
+
+@app.exception_handler(FileNotFoundError)
+async def missing_file(request, error: FileNotFoundError) -> JSONResponse:
+    # Ham veri ya da model dosyası eksikse kullanıcı Türkçe ve yol gösteren bir mesaj görür.
+    return JSONResponse(status_code=503, content={"detail": str(error)})
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request, error: Exception) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"detail": f"Beklenmeyen sunucu hatası: {error}"})
 
 
 @app.get("/api/health")

@@ -30,15 +30,35 @@ const DATASET_LABELS = {
   secom: "SECOM (yarı iletken üretimi)",
   cmapss_fd001: "C-MAPSS FD001 (turbofan motor)",
 };
+const NO_DATA_MESSAGE = "Veritabanında veri seti yok. Önce şu komutu çalıştır: python -m sensorselect.setup";
 const COLORS = { healthy: "#7b8794", failure: "#c53030", warning: "#d69e2e" };
 const charts = {};
 
-async function getJson(url) {
-  const response = await fetch(url);
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.detail ?? response.statusText);
-  return body;
+const loading = { pending: 0, timer: null };
+
+function setLoading(change) {
+  loading.pending += change;
+  clearTimeout(loading.timer);
+  // Kısa isteklerde gösterge yanıp sönmesin diye 300 ms bekler.
+  if (loading.pending > 0) loading.timer = setTimeout(() => { document.getElementById("loading").hidden = false; }, 300);
+  else document.getElementById("loading").hidden = true;
 }
+
+async function request(url, options) {
+  setLoading(1);
+  try {
+    const response = await fetch(url, options).catch(() => {
+      throw new Error("Sunucuya ulaşılamıyor. Sunucunun çalıştığından emin ol.");
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.detail ?? response.statusText);
+    return body;
+  } finally {
+    setLoading(-1);
+  }
+}
+
+const getJson = (url) => request(url);
 
 function drawChart(canvasId, config) {
   charts[canvasId]?.destroy();
@@ -164,7 +184,7 @@ async function initOverview() {
   try {
     const datasets = await getJson("/api/datasets");
     if (datasets.length === 0) {
-      showOverviewMessage("Veritabanında veri seti yok. Önce şu komutu çalıştır: python -m sensorselect.ingest");
+      showOverviewMessage(NO_DATA_MESSAGE);
       return;
     }
     datasets.forEach((d) => select.add(new Option(DATASET_LABELS[d.name] ?? d.name, d.name)));
@@ -191,16 +211,11 @@ const lab = { methods: [], data: null, pollTimer: null };
 const $ = (id) => document.getElementById(id);
 const fmt = (value) => (value == null ? "—" : value.toFixed(3));
 
-async function postJson(url, payload) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.detail ?? response.statusText);
-  return body;
-}
+const postJson = (url, payload) => request(url, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(payload),
+});
 
 function showLabMessage(text) {
   $("lab-message").textContent = text;
@@ -282,11 +297,12 @@ async function showSelectedRun() {
   const { method, k } = selectedRun();
   const result = lab.data.results.find((r) => r.method === method && r.k === k);
   const running = lab.data.running.some((r) => r.method === method && r.k === k);
+  const failed = lab.data.failed.find((r) => r.method === method && r.k === k);
   $("run-button").disabled = running;
   $("run-button").textContent = result ? "Yeniden çalıştır" : "Çalıştır";
   $("run-status").textContent = running
     ? "Çalışıyor… Sonuç gelince ekran kendini yenileyecek."
-    : result ? "" : "Bu ayar için kayıtlı sonuç yok.";
+    : result ? "" : failed ? `Son deneme başarısız oldu: ${failed.error}` : "Bu ayar için kayıtlı sonuç yok.";
   $("run-result").hidden = !result;
   if (!result) return;
 
@@ -351,7 +367,7 @@ async function initLab() {
   try {
     const [datasets, methods] = await Promise.all([getJson("/api/datasets"), getJson("/api/methods")]);
     if (datasets.length === 0) {
-      showLabMessage("Veritabanında veri seti yok. Önce şu komutu çalıştır: python -m sensorselect.ingest");
+      showLabMessage(NO_DATA_MESSAGE);
       return;
     }
     lab.methods = methods;
@@ -453,7 +469,12 @@ async function initImportance() {
     datasets.forEach((d) => $("imp-dataset").add(new Option(DATASET_LABELS[d.name] ?? d.name, d.name)));
     $("imp-dataset").addEventListener("change", () => loadImportance());
     $("imp-k").addEventListener("change", () => loadImportance($("imp-k").value));
-    if (datasets.length > 0) await loadImportance();
+    if (datasets.length === 0) {
+      $("imp-message").textContent = NO_DATA_MESSAGE;
+      $("imp-message").hidden = false;
+      return;
+    }
+    await loadImportance();
   } catch (error) {
     $("imp-message").textContent = `Önem haritası alınamadı: ${error.message}`;
     $("imp-message").hidden = false;
@@ -537,8 +558,12 @@ async function trainModel() {
 
 async function deleteModel(id) {
   if (!confirm(`Model #${id} silinsin mi? Bu işlem geri alınamaz.`)) return;
-  const response = await fetch(`/api/models/${id}`, { method: "DELETE" });
-  if (!response.ok) showModelsMessage(`Model silinemedi: ${response.statusText}`);
+  try {
+    await request(`/api/models/${id}`, { method: "DELETE" });
+  } catch (error) {
+    showModelsMessage(`Model silinemedi: ${error.message}`);
+    return;
+  }
   await loadModels();
 }
 
@@ -605,7 +630,7 @@ async function initModels() {
   try {
     const [datasets, methods] = await Promise.all([getJson("/api/datasets"), getJson("/api/methods")]);
     if (datasets.length === 0) {
-      showModelsMessage("Veritabanında veri seti yok. Önce şu komutu çalıştır: python -m sensorselect.ingest");
+      showModelsMessage(NO_DATA_MESSAGE);
       return;
     }
     datasets.forEach((d) => $("train-dataset").add(new Option(DATASET_LABELS[d.name] ?? d.name, d.name)));

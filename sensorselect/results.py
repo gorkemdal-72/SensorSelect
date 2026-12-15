@@ -38,6 +38,13 @@ def dataset_results(dataset: str, classifier: str) -> dict:
                 (row["id"], classifier),
             )
         ]
+        failed = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT method, k, error FROM experiments WHERE dataset_id = ? AND classifier = ? AND status = 'failed'",
+                (row["id"], classifier),
+            )
+        ]
     summary = folds.groupby(["id", "method", "k", "classifier"], dropna=False)[METRICS].agg(["mean", "std"])
     summary.columns = [f"{metric}_{stat}" for metric, stat in summary.columns]
     summary = summary.reset_index()
@@ -47,6 +54,7 @@ def dataset_results(dataset: str, classifier: str) -> dict:
         "failure_rate": row["failure_rate"],
         "results": _json_records(selected),
         "running": running,
+        "failed": failed,
         "methods_summary": method_summary(selected, summary),
         "k_options": {name: k_values(dataset, name) for name in METHODS},
     }

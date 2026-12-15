@@ -85,7 +85,7 @@ def train_model(dataset: str, method: str, k: int | None, classifier: str) -> di
         with conn:
             dataset_row = conn.execute("SELECT id FROM datasets WHERE name = ?", (dataset,)).fetchone()
             if dataset_row is None:
-                raise ValueError(f"Veri seti veritabanında yok: {dataset}. Önce python -m sensorselect.ingest çalıştır.")
+                raise ValueError(f"Veri seti veritabanında yok: {dataset}. Önce python -m sensorselect.setup çalıştır.")
             # Aynı ayarla eğitilmiş eski model varsa yenisi onun yerine geçer.
             old = conn.execute(
                 "SELECT id, file_path FROM trained_models WHERE dataset_id = ? AND method = ? AND k IS ? AND classifier = ?",
