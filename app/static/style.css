@@ -269,3 +269,20 @@ button.primary:disabled {
   background: linear-gradient(to right, rgb(43, 108, 176), #fff, rgb(197, 48, 48));
   border: 1px solid #d9e2ec;
 }
+
+.card.alarm {
+  background: #fff5f5;
+}
+
+.card.alarm .card-value {
+  color: #c53030;
+}
+
+#mon-summary {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  font-size: 0.875rem;
+  color: inherit;
+}

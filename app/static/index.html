@@ -121,12 +121,83 @@
       </div>
     </section>
     <section id="monitor" hidden>
-      <h2>Canlı izleme</h2>
-      <p>Bu ekran Aşama 4'te gelecek.</p>
+      <div class="section-head">
+        <h2>Canlı izleme</h2>
+        <div class="controls">
+          <label>Motor <select id="mon-engine"></select></label>
+          <label>Model A <select id="mon-model-a"></select></label>
+          <label>Model B <select id="mon-model-b"></select></label>
+        </div>
+      </div>
+      <p id="mon-message" class="message" hidden></p>
+      <div id="mon-content" hidden>
+        <p class="hint">
+          Listedeki motorlar modelin eğitimde hiç görmediği 20 demo motoru. Her döngüde model yalnızca o döngünün
+          sensör okumasını görür ve bir arıza riski verir. Risk, modelin eşiğini geçince uyarı çıkar.
+        </p>
+        <div class="controls">
+          <button type="button" id="mon-play" class="primary">Oynat</button>
+          <button type="button" id="mon-reset">Baştan</button>
+          <label>Hız <select id="mon-speed">
+            <option value="300">1×</option>
+            <option value="120" selected>2×</option>
+            <option value="40">5×</option>
+          </select></label>
+          <span id="mon-cycle" class="hint"></span>
+        </div>
+        <div id="mon-cards" class="cards"></div>
+        <p id="mon-summary" class="hint" hidden></p>
+        <div class="panel">
+          <h3>Arıza riski</h3>
+          <p class="hint">Kesikli çizgiler: her modelin uyarı eşiği.</p>
+          <div class="chart-box"><canvas id="mon-risk-chart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Model A'nın kullandığı sensörler</h3>
+          <p class="hint" id="mon-sensor-hint">
+            Her sensörün, motorun ilk 30 sağlıklı döngüsündeki ortalamasından kaç standart sapma uzaklaştığı.
+          </p>
+          <div class="chart-box"><canvas id="mon-sensor-chart"></canvas></div>
+        </div>
+      </div>
     </section>
     <section id="models" hidden>
       <h2>Model yönetimi</h2>
-      <p>Bu ekran Aşama 4'te gelecek.</p>
+      <p id="models-message" class="message" hidden></p>
+      <div class="panel">
+        <h3>Yeni model eğit</h3>
+        <p class="hint">
+          Model, laboratuvardaki pipeline ile verinin tamamında bir kez eğitilir ve kaydedilir.
+          C-MAPSS'te canlı izlemede oynatılacak 20 demo motoru eğitime girmez.
+        </p>
+        <div class="controls">
+          <label>Veri seti <select id="train-dataset"></select></label>
+          <label>Yöntem <select id="train-method"></select></label>
+          <label>k <select id="train-k"></select></label>
+          <label>Sınıflandırıcı <select id="train-classifier"></select></label>
+          <button type="button" id="train-button" class="primary">Modeli eğit</button>
+          <span id="train-status" class="hint"></span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Kayıtlı modeller</h3>
+        <p class="hint">Eşik: risk bu değeri geçince model "arıza" der. Eğitimde F1'i en yükseltecek şekilde ayarlandı.</p>
+        <div class="table-wrap"><table id="models-table"></table></div>
+      </div>
+      <div class="panel">
+        <h3>CSV ile toplu tahmin</h3>
+        <p class="hint">CSV'nin ilk satırı sütun adları olmalı ve modelin kullandığı sensörlerin hepsi bulunmalı.</p>
+        <div class="controls">
+          <label>Model <select id="predict-model"></select></label>
+          <input type="file" id="predict-file" accept=".csv,text/csv">
+          <button type="button" id="predict-button" class="primary">Tahmin et</button>
+          <span id="predict-status" class="hint"></span>
+        </div>
+        <div id="predict-result" hidden>
+          <div id="predict-cards" class="cards"></div>
+          <div class="chart-box"><canvas id="predict-chart"></canvas></div>
+        </div>
+      </div>
     </section>
   </main>
 

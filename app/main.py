@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from sensorselect import experiment, importance, overview, results
+from sensorselect import experiment, importance, models, monitor, overview, results
 
 STATIC_DIR = Path(__file__).with_name("static")
 
@@ -75,6 +75,58 @@ def run_experiment(request: ExperimentRequest, background: BackgroundTasks) -> d
         raise HTTPException(status_code=400, detail=str(error))
     background.add_task(experiment.complete_experiment, experiment_id, *config)
     return {"id": experiment_id, "status": "running"}
+
+
+@app.get("/api/models")
+def list_models() -> list[dict]:
+    return models.list_models()
+
+
+# shortcut: eğitim istek içinde, eşzamanlı çalışır; SECOM + SFS gibi yavaş ayarlarda yanıt dakikalar sürebilir,
+# o zaman deneylerdeki gibi arka plan görevine taşınmalı.
+@app.post("/api/models", status_code=201)
+def train_model(request: ExperimentRequest) -> dict:
+    try:
+        return models.train_model(request.dataset, request.method, request.k, request.classifier)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@app.delete("/api/models/{model_id}", status_code=204)
+def delete_model(model_id: int) -> None:
+    try:
+        models.delete_model(model_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Model bulunamadı: {model_id}")
+
+
+@app.get("/api/monitor")
+def monitor_options() -> dict:
+    return monitor.monitor_options()
+
+
+@app.get("/api/monitor/engines/{unit}")
+def engine_trace(unit: int, models: list[int] = Query(default=[])) -> dict:
+    try:
+        return monitor.engine_trace(unit, models)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail=f"Model bulunamadı: {error.args[0]}")
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+class CsvRequest(BaseModel):
+    csv: str
+
+
+@app.post("/api/models/{model_id}/predict")
+def predict_csv(model_id: int, request: CsvRequest) -> dict:
+    try:
+        return models.predict_csv(model_id, request.csv)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Model bulunamadı: {model_id}")
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
 
 # "/" her adresi yakalar, bu yüzden API uçlarından sonra eklenmeli.

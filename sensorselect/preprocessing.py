@@ -14,6 +14,8 @@ class DropMostlyMissing(TransformerMixin, BaseEstimator):
         self.threshold = threshold
 
     def fit(self, X: pd.DataFrame, y=None):
+        self.feature_names_in_ = np.asarray(X.columns, dtype=object)
+        self.n_features_in_ = X.shape[1]
         self.keep_ = X.columns[X.isna().mean() <= self.threshold]
         return self
 

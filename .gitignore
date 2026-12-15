@@ -4,3 +4,4 @@ __pycache__/
 data/raw/
 *.db
 *.log
+data/models/

@@ -1,6 +1,6 @@
 import pytest
 
-from sensorselect import db, evaluation, experiment
+from sensorselect import db, evaluation, experiment, models
 from sensorselect.ingest import ingest
 
 
@@ -17,3 +17,9 @@ def quick_runs(monkeypatch):
     # API'den başlatılan deneyler testlerde hızlı modda (3 katlama) çalışsın.
     real = evaluation.run_experiment
     monkeypatch.setattr(experiment, "run_experiment", lambda *args, **kwargs: real(*args[:4], quick=True))
+
+
+@pytest.fixture
+def models_dir(tmp_path, monkeypatch):
+    monkeypatch.setattr(models, "MODELS_DIR", tmp_path)
+    return tmp_path
